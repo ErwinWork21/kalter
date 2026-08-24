@@ -36,6 +36,13 @@ const PricingCard = ({ plan, description, price, originalPrice, period, features
 
 export default function LandingPage() {
     const navigate = useNavigate();
+    const scrollToPricing = () => {
+        const pricingSection = document.getElementById('pricing');
+        if (pricingSection) {
+            pricingSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
     return (
         <div className="bg-[#FDFBF6] font-sans text-[#3e4a4f]">
             <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
@@ -47,7 +54,7 @@ export default function LandingPage() {
                         <button onClick={() => navigate('/login')} className="px-6 py-2 bg-[#C89F74] text-white font-bold rounded-lg shadow-md hover:bg-[#b98e65] transition-colors duration-300">
                             Login
                         </button>
-                        <button onClick={() => navigate('/register')} className="px-6 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300">
+                        <button onClick={scrollToPricing} className="px-6 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300">
                             Register
                         </button>
                     </div>
@@ -59,7 +66,7 @@ export default function LandingPage() {
                     <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
                         Sebagai dokter spesialis, waktu Anda sangat berharga. Kalkulator Dokter hadir untuk membebaskan Anda dari kerumitan administrasi pajak, sehingga Anda bisa sepenuhnya mendedikasikan diri untuk hal terpenting: kesehatan pasien.
                     </p>
-                    <button onClick={() => navigate('/login')} className="mt-8 px-8 py-3 bg-[#C89F74] text-white font-bold rounded-lg shadow-lg hover:bg-[#b98e65] transition-all duration-300 transform hover:scale-105 flex items-center justify-center mx-auto">
+                    <button onClick={scrollToPricing} className="mt-8 px-8 py-3 bg-[#C89F74] text-white font-bold rounded-lg shadow-lg hover:bg-[#b98e65] transition-all duration-300 transform hover:scale-105 flex items-center justify-center mx-auto">
                         Mulai Kelola Pajak <ArrowRight className="ml-2 w-5 h-5" />
                     </button>
                 </section>
@@ -76,7 +83,7 @@ export default function LandingPage() {
                         </div>
                     </div>
                 </section>
-                <section className="py-20 px-6 bg-[#E0E7E1]">
+                <section id="pricing" className="py-20 px-6 bg-[#E0E7E1]">
                     <div className="container mx-auto">
                         <div className="text-center mb-12">
                             <h3 className="text-3xl font-bold">Investasi Terbaik untuk Praktik Anda</h3>
@@ -90,7 +97,7 @@ export default function LandingPage() {
                                 originalPrice="199rb"
                                 period="/6 bulan"
                                 features={["Akses 6 bulan", "Kalkulator PPh 21", "Dashboard visual", "Laporan bulanan", "Dukungan via email"]}
-                                onClick={() => navigate('/register')}
+                                onClick={() => navigate('/payment?plan=starter')}
                             />
                             <PricingCard
                                 plan="Pro"
@@ -100,7 +107,7 @@ export default function LandingPage() {
                                 period="/12 bulan"
                                 features={["Akses 12 bulan", "Semua fitur Starter", "Laporan pajak tahunan (PDF)", "Konsultasi pajak prioritas", "Hemat lebih banyak!"]}
                                 isPopular={true}
-                                onClick={() => navigate('/register')}
+                                onClick={() => navigate('/payment?plan=pro')}
                             />
                         </div>
                     </div>

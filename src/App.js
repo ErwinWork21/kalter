@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import DashboardHome from './pages/DashboardHome';
 import InputDataPage from './pages/InputDataPage';
 import RiwayatPage from './pages/RiwayatPage';
+import PaymentPage from './pages/PaymentPage';
 import { useSupabaseSession } from './auth/useSupabaseSession';
 import { supabase } from './api/supabase';
 
@@ -31,6 +32,7 @@ export default function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/payment" element={<PaymentPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/app" element={session ? <Dashboard /> : <Navigate to="/login" replace />}>
