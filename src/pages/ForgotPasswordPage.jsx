@@ -8,8 +8,7 @@ const AuthFormContainer = ({ title, children, goHome }) => (
         <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
             <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
                 <div className="flex items-center cursor-pointer" onClick={goHome}>
-                    <Stethoscope className="w-8 h-8 text-[#C89F74]" />
-                    <h1 className="ml-3 text-xl font-bold text-[#3e4a4f]">Kalkulator Dokter</h1>
+                    <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="h-10 mix-blend-multiply" />
                 </div>
                 <button onClick={goHome} className="flex items-center px-4 py-2 bg-gray-100 text-[#3e4a4f] font-semibold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300 text-sm">
                     <Home className="w-4 h-4 mr-2" /> Beranda

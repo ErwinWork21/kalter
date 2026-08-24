@@ -41,8 +41,7 @@ export default function LandingPage() {
             <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
                 <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
                     <div className="flex items-center cursor-pointer" onClick={() => navigate('/')}>
-                        <Stethoscope className="w-8 h-8 text-[#C89F74]" />
-                        <h1 className="ml-3 text-xl font-bold">Kalkulator Dokter</h1>
+                        <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="h-10 mix-blend-multiply" />
                     </div>
                     <div className="flex items-center space-x-4">
                         <button onClick={() => navigate('/login')} className="px-6 py-2 bg-[#C89F74] text-white font-bold rounded-lg shadow-md hover:bg-[#b98e65] transition-colors duration-300">
@@ -87,8 +86,8 @@ export default function LandingPage() {
                             <PricingCard
                                 plan="Starter"
                                 description="Pilihan tepat untuk memulai manajemen pajak yang lebih baik."
-                                price="200rb"
-                                originalPrice="400rb"
+                                price="99rb"
+                                originalPrice="199rb"
                                 period="/6 bulan"
                                 features={["Akses 6 bulan", "Kalkulator PPh 21", "Dashboard visual", "Laporan bulanan", "Dukungan via email"]}
                                 onClick={() => navigate('/register')}
@@ -96,8 +95,8 @@ export default function LandingPage() {
                             <PricingCard
                                 plan="Pro"
                                 description="Nilai terbaik untuk manajemen pajak komprehensif sepanjang tahun."
-                                price="300rb"
-                                originalPrice="650rb"
+                                price="129rb"
+                                originalPrice="399rb"
                                 period="/12 bulan"
                                 features={["Akses 12 bulan", "Semua fitur Starter", "Laporan pajak tahunan (PDF)", "Konsultasi pajak prioritas", "Hemat lebih banyak!"]}
                                 isPopular={true}
