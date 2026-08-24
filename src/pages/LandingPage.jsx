@@ -41,7 +41,7 @@ export default function LandingPage() {
             <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
                 <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
                     <div className="flex items-center cursor-pointer" onClick={() => navigate('/')}>
-                        <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="h-10 mix-blend-multiply" />
+                        <img src="/assets/kalter-logo-full.jpeg" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
                     </div>
                     <div className="flex items-center space-x-4">
                         <button onClick={() => navigate('/login')} className="px-6 py-2 bg-[#C89F74] text-white font-bold rounded-lg shadow-md hover:bg-[#b98e65] transition-colors duration-300">

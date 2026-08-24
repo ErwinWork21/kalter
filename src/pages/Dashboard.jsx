@@ -44,7 +44,7 @@ export default function Dashboard() {
         <aside className="bg-[#E0E7E1] w-full lg:w-64 p-4 lg:p-6 lg:min-h-screen flex flex-col">
           <div>
             <div className="flex items-center mb-8">
-              <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="w-32 mix-blend-multiply" />
+              <img src="/assets/kalter-logo-full.jpeg" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
             </div>
             <nav className="flex flex-row lg:flex-col justify-around lg:justify-start lg:space-y-2">
               <NavLink to="/app/dashboard" className={({isActive}) => ''}>
