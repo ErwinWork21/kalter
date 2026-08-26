@@ -9,7 +9,7 @@ const AuthFormContainer = ({ title, children, goHome }) => (
         <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
             <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
                 <div className="flex items-center cursor-pointer" onClick={goHome}>
-                    <img src="/assets/kalter-logo-full.jpeg" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
+                    <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
                 </div>
                 <button onClick={goHome} className="flex items-center px-4 py-2 bg-gray-100 text-[#3e4a4f] font-semibold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300 text-sm">
                     <Home className="w-4 h-4 mr-2" /> Beranda
@@ -71,15 +71,15 @@ export default function ResetPasswordPage() {
 
         setLoading(true);
         const { error } = await authService.updatePassword(password);
-        if (error) { 
-            setError(error.message); 
-            setLoading(false); 
-            return; 
+        if (error) {
+            setError(error.message);
+            setLoading(false);
+            return;
         }
-        
+
         setMessage('Password berhasil diubah! Anda akan dialihkan ke halaman utama...');
         setLoading(false);
-        
+
         setTimeout(() => {
             navigate('/app');
         }, 2000);
@@ -88,16 +88,16 @@ export default function ResetPasswordPage() {
     if (!sessionChecked) return null;
 
     return (
-        <AuthFormContainer title="Atur Ulang Password" goHome={() => navigate('/') }>
+        <AuthFormContainer title="Atur Ulang Password" goHome={() => navigate('/')}>
             <form onSubmit={handleSubmit}>
                 {error && <p className="text-red-500 text-center text-sm mb-4 bg-red-50 p-2 rounded">{error}</p>}
                 {message && <p className="text-green-600 text-center text-sm mb-4 bg-green-50 p-2 rounded">{message}</p>}
-                
+
                 <div className="mb-4">
                     <label className="block text-gray-700 text-sm font-bold mb-2">Password Baru</label>
                     <input type="password" value={password} onChange={e => setPassword(e.target.value)} required className="w-full p-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C89F74]" />
                 </div>
-                
+
                 <div className="mb-6">
                     <label className="block text-gray-700 text-sm font-bold mb-2">Konfirmasi Password Baru</label>
                     <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required className="w-full p-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C89F74]" />

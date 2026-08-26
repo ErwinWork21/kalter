@@ -44,31 +44,31 @@ export default function Dashboard() {
         <aside className="bg-[#E0E7E1] w-full lg:w-64 p-4 lg:p-6 lg:min-h-screen flex flex-col">
           <div>
             <div className="flex items-center mb-8">
-              <img src="/assets/kalter-logo-full.jpeg" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
+              <img src="/assets/kalter-logo-full.png" alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
             </div>
             <nav className="flex flex-row lg:flex-col justify-around lg:justify-start lg:space-y-2">
-              <NavLink to="/app/dashboard" className={({isActive}) => ''}>
-                <NavItem 
-                  icon={<BarChart2 />} 
-                  label="Dashboard" 
-                  isActive={location.pathname.endsWith('/dashboard')} 
-                  onClick={() => {}} 
+              <NavLink to="/app/dashboard" className={({ isActive }) => ''}>
+                <NavItem
+                  icon={<BarChart2 />}
+                  label="Dashboard"
+                  isActive={location.pathname.endsWith('/dashboard')}
+                  onClick={() => { }}
                 />
               </NavLink>
-              <NavLink to="/app/input" className={({isActive}) => ''}>
-                <NavItem 
-                  icon={<FileText />} 
-                  label="Input Data" 
-                  isActive={location.pathname.endsWith('/input')} 
-                  onClick={() => {}} 
+              <NavLink to="/app/input" className={({ isActive }) => ''}>
+                <NavItem
+                  icon={<FileText />}
+                  label="Input Data"
+                  isActive={location.pathname.endsWith('/input')}
+                  onClick={() => { }}
                 />
               </NavLink>
-              <NavLink to="/app/riwayat" className={({isActive}) => ''}>
-                <NavItem 
-                  icon={<UserIcon />} 
-                  label="Riwayat" 
-                  isActive={location.pathname.endsWith('/riwayat')} 
-                  onClick={() => {}} 
+              <NavLink to="/app/riwayat" className={({ isActive }) => ''}>
+                <NavItem
+                  icon={<UserIcon />}
+                  label="Riwayat"
+                  isActive={location.pathname.endsWith('/riwayat')}
+                  onClick={() => { }}
                 />
               </NavLink>
             </nav>
@@ -76,11 +76,11 @@ export default function Dashboard() {
           <div className="mt-auto pt-8">
             <p className="text-xs text-gray-500">User ID:</p>
             <p className="text-xs text-gray-500 break-words mb-4">{user?.id}</p>
-            <button 
-              onClick={handleLogout} 
+            <button
+              onClick={handleLogout}
               className="w-full text-left px-4 py-3 rounded-lg transition-colors duration-200 hover:bg-red-100 text-red-700 flex items-center"
             >
-              <LogIn className="w-5 h-5 mr-3 transform rotate-180"/>
+              <LogIn className="w-5 h-5 mr-3 transform rotate-180" />
               <span className="font-semibold">Logout</span>
             </button>
           </div>
@@ -104,17 +104,17 @@ export default function Dashboard() {
             </div>
           </header>
 
-          <Outlet 
-            context={{ 
-              monthlyIncomes, 
-              setMonthlyIncomes, 
-              savedData, 
-              dashboardSummary, 
-              handleSaveCalculation, 
-              selectedYear, 
-              setSelectedYear, 
-              allYearsData 
-            }} 
+          <Outlet
+            context={{
+              monthlyIncomes,
+              setMonthlyIncomes,
+              savedData,
+              dashboardSummary,
+              handleSaveCalculation,
+              selectedYear,
+              setSelectedYear,
+              allYearsData
+            }}
           />
         </main>
       </div>
