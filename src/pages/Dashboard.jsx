@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart2, FileText, User as UserIcon, LogIn } from 'lucide-react';
+import { BarChart2, FileText, User as UserIcon, LogIn, Shield } from 'lucide-react';
 import { useNavigate, NavLink, Outlet } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { useAuth } from '../hooks/useAuth';
@@ -9,7 +9,7 @@ import NavItem from '../components/NavItem';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
 
   const {
@@ -71,6 +71,16 @@ export default function Dashboard() {
                   onClick={() => { }}
                 />
               </NavLink>
+              {profile?.role === 'admin' && (
+                <NavLink to="/app/admin" className={({ isActive }) => ''}>
+                  <NavItem
+                    icon={<Shield />}
+                    label="Admin Panel"
+                    isActive={location.pathname.endsWith('/admin')}
+                    onClick={() => { }}
+                  />
+                </NavLink>
+              )}
             </nav>
           </div>
           <div className="mt-auto pt-8">

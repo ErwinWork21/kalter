@@ -9,6 +9,7 @@ import Dashboard from './pages/Dashboard';
 import DashboardHome from './pages/DashboardHome';
 import InputDataPage from './pages/InputDataPage';
 import RiwayatPage from './pages/RiwayatPage';
+import AdminDashboard from './pages/AdminDashboard';
 import PaymentPage from './pages/PaymentPage';
 import { useSupabaseSession } from './auth/useSupabaseSession';
 import { supabase } from './api/supabase';
@@ -40,6 +41,7 @@ export default function App() {
                 <Route path="dashboard" element={<DashboardHome />} />
                 <Route path="input" element={<InputDataPage />} />
                 <Route path="riwayat" element={<RiwayatPage />} />
+                <Route path="admin" element={<AdminDashboard />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
