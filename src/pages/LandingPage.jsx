@@ -52,13 +52,16 @@ export default function LandingPage() {
                         " alt="Kalkulator Dokter" className="w-auto h-12 object-contain mix-blend-multiply" />
                     </div>
                     <div className="flex items-center space-x-4">
-                        <button onClick={() => navigate('/login')} className="px-6 py-2 bg-[#C89F74] text-white font-bold rounded-lg shadow-md hover:bg-[#b98e65] transition-colors duration-300">
-                            Login
-                        </button>
-                        <button onClick={scrollToPricing} className="px-6 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300">
-                            Register
-                        </button>
-                    </div>
+                                            <button onClick={() => navigate('/login')} className="px-6 py-2 bg-[#C89F74] text-white font-bold rounded-lg shadow-md hover:bg-[#b98e65] transition-colors duration-300">
+                                                Login
+                                            </button>
+                                            <button onClick={() => navigate('/register')} className="px-6 py-2 bg-gray-100 text-gray-700 font-bold rounded-lg shadow-sm hover:bg-gray-200 transition-colors duration-300">
+                                                Register
+                                            </button>
+                                            <button onClick={scrollToPricing} className="px-6 py-2 border border-[#C89F74] text-[#C89F74] font-bold rounded-lg shadow-md hover:bg-[#C89F74] hover:text-white transition-colors duration-300">
+                                                Pricing
+                                            </button>
+                                        </div>
                 </nav>
             </header>
             <main>
