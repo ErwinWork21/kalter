@@ -118,7 +118,8 @@ export default function Dashboard() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-sm">Pro</p>
-                      <p className="text-xs text-purple-700 truncate">Rp 129.000 / 12 bulan</p                    </div>
+                                            <p className="text-xs text-purple-700 truncate">Rp 129.000 / 12 bulan</p>
+                                          </div>
                     <ArrowRight className="w-4 h-4 text-purple-600" />
                   </button>
                 </>
