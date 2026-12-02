@@ -83,5 +83,30 @@ export const authService = {
    */
   async updatePassword(newPassword) {
     return await supabase.auth.updateUser({ password: newPassword });
+  },
+
+  /**
+   * Get current user's entitlement (tier, subscription status, expiry)
+   * Calls RPC get_my_entitlement
+   * @returns {Promise<{data: Object|null, error: Error|null}>}
+   */
+  async getMyEntitlement() {
+    return await supabase.rpc('get_my_entitlement');
+  },
+
+  /**
+   * Resend email verification
+   * @param {string} email - User email
+   * @returns {Promise<{data: Object|null, error: Error|null}>}
+   */
+  async resendVerification(email) {
+    const siteUrl = process.env.REACT_APP_SITE_URL || window.location.origin;
+    return await supabase.auth.resend({
+      type: 'signup',
+      email,
+      options: {
+        emailRedirectTo: `${siteUrl}/verify-email`
+      }
+    });
   }
 };

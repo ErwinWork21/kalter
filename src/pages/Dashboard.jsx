@@ -9,7 +9,7 @@ import NavItem from '../components/NavItem';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, entitlement, loading: authLoading } = useAuth();
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear().toString());
 
   const {
@@ -123,7 +123,8 @@ export default function Dashboard() {
               handleSaveCalculation,
               selectedYear,
               setSelectedYear,
-              allYearsData
+              allYearsData,
+              entitlement
             }}
           />
         </main>

@@ -15,8 +15,10 @@ export default function PaymentPage() {
     const selectedPlan = planDetails[plan.toLowerCase()] || planDetails.starter;
 
     const handleConfirmPayment = () => {
-        alert("Terima kasih! Pembayaran Anda sedang diproses. Silakan buat akun Anda untuk melanjutkan.");
-        navigate('/register');
+        // Simpan selected plan ke sessionStorage untuk diproses setelah register
+        sessionStorage.setItem('pending_plan', plan.toLowerCase());
+        alert("Simulasi pembayaran sukses! Silakan buat akun Anda untuk mengaktifkan paket.");
+        navigate(`/register?plan=${plan.toLowerCase()}`);
     };
 
     return (

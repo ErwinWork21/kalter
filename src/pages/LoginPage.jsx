@@ -40,7 +40,17 @@ export default function LoginPage() {
         setError('');
         setLoading(true);
         const { error } = await authService.signIn(email, password);
-        if (error) { setError(error.message); setLoading(false); return; }
+        if (error) {
+            // Check if error is about email not verified
+            if (error.message.includes('Email not confirmed') || error.message.includes('email not verified')) {
+                setError('Email belum diverifikasi. Silakan cek email Anda atau kirim ulang verifikasi.');
+                setLoading(false);
+                return;
+            }
+            setError(error.message);
+            setLoading(false);
+            return;
+        }
         navigate('/app');
     };
 

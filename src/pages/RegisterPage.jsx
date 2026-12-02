@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Stethoscope, Home, Loader2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Stethoscope, Home, Loader2, Crown, Sparkles } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { authService } from '../services/authService';
 
-const AuthFormContainer = ({ title, children, goHome }) => (
+const AuthFormContainer = ({ title, children, goHome, showPlanBadge }) => (
     <div className="min-h-screen bg-[#FDFBF6] font-sans">
         <header className="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50">
             <nav className="container mx-auto px-6 py-4 flex justify-between items-center">
@@ -18,6 +18,14 @@ const AuthFormContainer = ({ title, children, goHome }) => (
         <div className="flex items-center justify-center p-4 pt-16">
             <div className="w-full max-w-md">
                 <div className="bg-[#E0E7E1] p-6 sm:p-8 rounded-2xl shadow-lg">
+                    {showPlanBadge && (
+                        <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center gap-2">
+                            <Sparkles className="w-5 h-5 text-amber-600" />
+                            <span className="text-sm font-semibold text-amber-800">
+                                Mendaftar untuk paket <strong>{showPlanBadge}</strong> (Flow A)
+                            </span>
+                        </div>
+                    )}
                     <div className="flex justify-center items-center mb-4">
                         <h1 className="ml-3 text-2xl font-bold text-[#3e4a4f]">{title}</h1>
                     </div>
@@ -29,6 +37,10 @@ const AuthFormContainer = ({ title, children, goHome }) => (
 );
 
 export default function RegisterPage() {
+    const [searchParams] = useSearchParams();
+    const urlPlan = searchParams.get('plan'); // 'starter' or 'pro' from Flow A
+    const pendingPlan = sessionStorage.getItem('pending_plan') || urlPlan;
+    
     const [displayName, setDisplayName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -42,8 +54,12 @@ export default function RegisterPage() {
         setLoading(true);
         const { error } = await authService.signUp(email, password, displayName);
         if (error) { setError(error.message); setLoading(false); return; }
-        alert('Registrasi berhasil! Periksa email Anda untuk verifikasi (jika diaktifkan).');
-        navigate('/login');
+        // Clear pending plan after successful registration
+        if (pendingPlan) {
+            sessionStorage.setItem('pending_plan', pendingPlan); // Keep for after verification
+        }
+        // Redirect to verify email page
+        navigate('/verify-email');
     };
 
     const handleKeyDown = (e) => {
@@ -54,7 +70,11 @@ export default function RegisterPage() {
     };
 
     return (
-        <AuthFormContainer title="Buat Akun" goHome={() => navigate('/')}>
+        <AuthFormContainer 
+            title="Buat Akun" 
+            goHome={() => navigate('/')} 
+            showPlanBadge={pendingPlan?.charAt(0).toUpperCase() + pendingPlan?.slice(1)}
+        >
             <form onSubmit={handleSubmit}>
                 {error && <p className="text-red-500 text-center text-sm mb-4">{error}</p>}
                 <div className="mb-4">
