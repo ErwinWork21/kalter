@@ -12,6 +12,7 @@ import InputDataPage from './pages/InputDataPage';
 import RiwayatPage from './pages/RiwayatPage';
 import AdminDashboard from './pages/AdminDashboard';
 import PaymentPage from './pages/PaymentPage';
+import UpgradePage from './pages/UpgradePage';
 import { useSupabaseSession } from './auth/useSupabaseSession';
 import { supabase } from './api/supabase';
 
@@ -39,12 +40,13 @@ export default function App() {
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/app" element={session ? <Dashboard /> : <Navigate to="/login" replace />}>
-                <Route index element={<Navigate to="/app/dashboard" replace />} />
-                <Route path="dashboard" element={<DashboardHome />} />
-                <Route path="input" element={<InputDataPage />} />
-                <Route path="riwayat" element={<RiwayatPage />} />
-                <Route path="admin" element={<AdminDashboard />} />
-            </Route>
+                            <Route index element={<Navigate to="/app/dashboard" replace />} />
+                            <Route path="dashboard" element={<DashboardHome />} />
+                            <Route path="input" element={<InputDataPage />} />
+                            <Route path="riwayat" element={<RiwayatPage />} />
+                            <Route path="admin" element={<AdminDashboard />} />
+                            <Route path="upgrade" element={<UpgradePage />} />
+                        </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     );

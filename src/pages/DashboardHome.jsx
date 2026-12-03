@@ -3,7 +3,6 @@ import { useOutletContext } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { BarChart2 } from 'lucide-react';
 import SummaryPair from '../components/SummaryPair';
-import MembershipCard from '../components/MembershipCard';
 import { YEAR_NAMES, MONTH_NAMES_SHORT } from '../constants/lists';
 import { formatCurrency } from '../utils/formatters';
 import { DEFAULT_PTKP_STATUS } from '../constants/taxRates';
@@ -33,7 +32,7 @@ const EmptyChartState = () => (
 );
 
 export default function DashboardHome() {
-    const { selectedYear, setSelectedYear, allYearsData, monthlyIncomes, dashboardSummary: contextDashboardSummary, entitlement } = useOutletContext();
+    const { selectedYear, setSelectedYear, allYearsData, monthlyIncomes, dashboardSummary: contextDashboardSummary } = useOutletContext();
     const [currentYearIndex, setCurrentYearIndex] = useState(() => {
         const currentYear = new Date().getFullYear().toString();
         return YEAR_NAMES.findIndex(y => y === currentYear);
@@ -74,11 +73,8 @@ export default function DashboardHome() {
         : <EmptyChartState />;
 
     return (
-        <div>
-            {/* Membership Card */}
-            <MembershipCard entitlement={entitlement} />
-            
-            <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md mb-8">
+            <div>
+                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md mb-8">
                 <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center gap-2 mb-4">
                     <h3 className="font-bold text-base sm:text-lg">Estimasi Kurang Bayar Tahun</h3>
                     <div className="flex items-center gap-2">

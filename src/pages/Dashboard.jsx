@@ -91,69 +91,24 @@ export default function Dashboard() {
           </div>
           
           {/* Upgrade Section in Sidebar */}
-          <div className="mt-auto pt-8 border-t border-gray-200">
-            <p className="text-xs text-gray-500 uppercase tracking-wider mb-3">Langganan</p>
-            <div className="space-y-2">
-              {effectiveTier === 'free' && (
-                <>
-                  <button
-                    onClick={() => handleUpgrade('starter')}
-                    className="w-full flex items-center gap-3 px-4 py-3 bg-amber-100 text-amber-800 rounded-xl hover:bg-amber-200 transition-colors text-left"
-                  >
-                    <div className="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center">
-                      <Crown className="w-5 h-5 text-white" />
+                    <div className="mt-auto pt-8 border-t border-gray-200">
+                      <NavLink to="/app/upgrade" className={({ isActive }) => ''}>
+                        <button
+                          className="w-full flex items-center gap-3 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-colors text-left group"
+                        >
+                          <div className="w-10 h-10 bg-[#C89F74] rounded-lg flex items-center justify-center">
+                            <Crown className="w-5 h-5 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="font-semibold text-sm">Langganan / Upgrade</p>
+                            <p className={`text-xs mb-0 ${effectiveTier === 'pro' ? 'text-green-600' : effectiveTier === 'starter' ? 'text-amber-600' : 'text-gray-500'}`} >{effectiveTier === 'pro' ? 'Pro Aktif' : effectiveTier === 'starter' ? 'Starter Aktif' : 'Tingkatkan ke Pro'}</p>
+                          </div>
+                          <ArrowRight className="w-4 h-4 text-gray-500 group-hover:text-[#C89F74] transition-colors" />
+                        </button>
+                      </NavLink>
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm">Starter</p>
-                      <p className="text-xs text-amber-700 truncate">Rp 99.000 / 6 bulan</p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-amber-600" />
-                  </button>
-                  <button
-                    onClick={() => handleUpgrade('pro')}
-                    className="w-full flex items-center gap-3 px-4 py-3 bg-purple-100 text-purple-800 rounded-xl hover:bg-purple-200 transition-colors text-left"
-                  >
-                    <div className="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
-                      <Sparkles className="w-5 h-5 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-sm">Pro</p>
-                                            <p className="text-xs text-purple-700 truncate">Rp 129.000 / 12 bulan</p>
-                                          </div>
-                    <ArrowRight className="w-4 h-4 text-purple-600" />
-                  </button>
-                </>
-              )}
-              {effectiveTier === 'starter' && (
-                <button
-                  onClick={() => handleUpgrade('pro')}
-                  className="w-full flex items-center gap-3 px-4 py-3 bg-purple-100 text-purple-800 rounded-xl hover:bg-purple-200 transition-colors text-left"
-                >
-                  <div className="w-10 h-10 bg-purple-500 rounded-lg flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">Upgrade ke Pro</p>
-                    <p className="text-xs text-purple-700 truncate">Rp 129.000 / 12 bulan</p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-purple-600" />
-                </button>
-              )}
-              {effectiveTier === 'pro' && (
-                <div className="w-full flex items-center gap-3 px-4 py-3 bg-green-100 text-green-800 rounded-xl text-left">
-                  <div className="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
-                    <Sparkles className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">Pro Aktif</p>
-                    <p className="text-xs text-green-700 truncate">Paket tertinggi</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
 
-          <div className="mt-6 pt-4 border-t border-gray-200">
+                    <div className="mt-6 pt-4 border-t border-gray-200">
             <p className="text-xs text-gray-500">User ID:</p>
             <p className="text-xs text-gray-500 break-words mb-4">{user?.id}</p>
             <button
