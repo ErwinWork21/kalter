@@ -77,15 +77,15 @@ export default function ResetPasswordPage() {
             return;
         }
 
-        setMessage('Password berhasil diubah! Anda akan dialihkan ke halaman utama...');
+        setMessage('Password berhasil diubah! Silakan login menggunakan password baru Anda.');
         setLoading(false);
 
         setTimeout(() => {
-            navigate('/app');
+          navigate('/login');
         }, 2000);
     };
 
-    if (!sessionChecked) return null;
+    if (message && !error && message.includes('Password berhasil diubah')) {
 
     return (
         <AuthFormContainer title="Atur Ulang Password" goHome={() => navigate('/')}>
