@@ -22,7 +22,7 @@ export default function App() {
 
     React.useEffect(() => {
         const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
-            if (event === 'PASSWORD_RECOVERY') {
+            if (event === 'PASSWORD_RECOVERY' && window.location.pathname !== '/reset-password') {
                 navigate('/reset-password');
             }
         });

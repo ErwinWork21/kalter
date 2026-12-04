@@ -35,20 +35,80 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [invalidLink, setInvalidLink] = useState(false);
   const navigate = useNavigate();
   const redirectTimeoutRef = useRef(null);
 
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        navigate('/login');
+    let isMounted = true;
+
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const searchParams = new URLSearchParams(window.location.search);
+    const urlError = hashParams.get('error_description') || hashParams.get('error') || searchParams.get('error_description') || searchParams.get('error');
+    const tokenHash = searchParams.get('token_hash');
+    const type = searchParams.get('type');
+    const code = searchParams.get('code');
+
+    const initRecoverySession = async () => {
+      try {
+        if (urlError) {
+          if (isMounted) {
+            setInvalidLink(true);
+            setError('Tautan reset password tidak valid atau sudah kedaluwarsa. Silakan minta tautan reset baru.');
+          }
+          return;
+        }
+
+        if (tokenHash && type === 'recovery') {
+          const { data, error: otpError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (!isMounted) return;
+
+          if (otpError || !data?.session) {
+            setInvalidLink(true);
+            setError('Tautan reset password tidak valid atau sudah kedaluwarsa. Silakan minta tautan reset baru.');
+            return;
+          }
+
+          window.history.replaceState({}, document.title, window.location.pathname);
+          return;
+        }
+
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!isMounted) return;
+
+        if (!session) {
+          if (code || hashParams.get('access_token')) {
+            setInvalidLink(true);
+            setError('Tautan reset password gagal diverifikasi atau sudah kedaluwarsa. Pastikan dibuka di browser yang sama atau minta tautan baru.');
+            return;
+          }
+          navigate('/login', { replace: true });
+        }
+      } finally {
+        if (isMounted) {
+          setCheckingSession(false);
+        }
       }
     };
 
-    checkSession();
+    initRecoverySession();
+
+    const { data: listener } = supabase.auth.onAuthStateChange((event, newSession) => {
+      if (!isMounted) return;
+      if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && newSession) {
+        setInvalidLink(false);
+        setError('');
+        setCheckingSession(false);
+      }
+    });
 
     return () => {
+      isMounted = false;
+      listener.subscription.unsubscribe();
       if (redirectTimeoutRef.current) {
         clearTimeout(redirectTimeoutRef.current);
       }
@@ -95,7 +155,30 @@ export default function ResetPasswordPage() {
     }
   };
 
-  const content = (
+  const content = checkingSession ? (
+    <div className="flex flex-col items-center justify-center py-8 text-gray-600">
+      <Loader2 className="w-8 h-8 animate-spin text-[#C89F74] mb-3" />
+      <p className="text-sm">Memverifikasi tautan reset password...</p>
+    </div>
+  ) : invalidLink ? (
+    <div className="text-center space-y-4">
+      <p className="text-red-500 text-sm bg-red-50 p-3 rounded">{error}</p>
+      <button
+        type="button"
+        onClick={() => navigate('/forgot-password')}
+        className="w-full bg-[#C89F74] hover:bg-[#b98e65] text-white font-bold py-3 px-4 rounded-lg transition-colors"
+      >
+        Minta Tautan Reset Baru
+      </button>
+      <button
+        type="button"
+        onClick={() => navigate('/login')}
+        className="w-full bg-white hover:bg-gray-100 text-[#3e4a4f] font-semibold py-2.5 px-4 rounded-lg transition-colors text-sm"
+      >
+        Kembali ke Login
+      </button>
+    </div>
+  ) : (
     <form onSubmit={handleSubmit}>
       {error && <p className="text-red-500 text-center text-sm mb-4 bg-red-50 p-2 rounded">{error}</p>}
       {message && <p className="text-green-600 text-center text-sm mb-4 bg-green-50 p-2 rounded">{message}</p>}

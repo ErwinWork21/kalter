@@ -69,8 +69,7 @@ export const authService = {
    * @returns {Promise<{data: Object|null, error: Error|null}>}
    */
   async resetPassword(email) {
-    const siteUrl = process.env.REACT_APP_SITE_URL || window.location.origin;
-    console.log("SITE URL:", process.env.REACT_APP_SITE_URL);
+    const siteUrl = (process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '');
     return await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${siteUrl}/reset-password`,
     });
@@ -100,7 +99,7 @@ export const authService = {
    * @returns {Promise<{data: Object|null, error: Error|null}>}
    */
   async resendVerification(email) {
-    const siteUrl = process.env.REACT_APP_SITE_URL || window.location.origin;
+    const siteUrl = (process.env.REACT_APP_SITE_URL || window.location.origin).replace(/\/+$/, '');
     return await supabase.auth.resend({
       type: 'signup',
       email,
