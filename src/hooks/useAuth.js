@@ -12,14 +12,31 @@ export function useAuth() {
   const [entitlement, setEntitlement] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const fetchEntitlement = async (userId) => {
+  const fetchEntitlement = async (checkMounted) => {
     try {
       const { data, error } = await authService.getMyEntitlement();
-      if (!error && data) {
+      if (!error && data && checkMounted()) {
         setEntitlement(data);
       }
     } catch (e) {
       console.error("Error fetching entitlement:", e);
+    }
+  };
+
+  const loadUserData = async (userId, checkMounted) => {
+    try {
+      const { supabase } = await import('../api/supabase');
+      const { data: profileData } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+      if (checkMounted()) {
+        setProfile(profileData);
+      }
+      await fetchEntitlement(checkMounted);
+    } catch (e) {
+      console.error("Error fetching profile:", e);
     }
   };
 
@@ -33,46 +50,32 @@ export function useAuth() {
       setUser(data.session?.user || null);
 
       if (data.session?.user) {
-        try {
-          const { supabase } = await import('../api/supabase');
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', data.session.user.id)
-            .single();
-          setProfile(profileData);
-          // Fetch entitlement
-          await fetchEntitlement(data.session.user.id);
-        } catch (e) {
-          console.error("Error fetching profile:", e);
-        }
+        await loadUserData(data.session.user.id, () => isMounted);
       }
 
-      setLoading(false);
+      if (isMounted) {
+        setLoading(false);
+      }
     });
 
-    // Subscribe to auth state changes
-    const { data: listener } = authService.onAuthStateChange(async (_, newSession) => {
+    // Subscribe to auth state changes without awaiting Supabase queries inside the lock callback
+    const { data: listener } = authService.onAuthStateChange((event, newSession) => {
+      if (!isMounted) return;
       setSession(newSession);
       setUser(newSession?.user || null);
 
-      if (newSession?.user) {
-        try {
-          const { supabase } = await import('../api/supabase');
-          const { data: profileData } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', newSession.user.id)
-            .single();
-          setProfile(profileData);
-          // Fetch entitlement
-          await fetchEntitlement(newSession.user.id);
-        } catch (e) {
-          console.error("Error fetching profile:", e);
-        }
-      } else {
+      if (!newSession?.user) {
         setProfile(null);
         setEntitlement(null);
+        return;
+      }
+
+      if (event !== 'INITIAL_SESSION') {
+        setTimeout(() => {
+          if (isMounted) {
+            loadUserData(newSession.user.id, () => isMounted);
+          }
+        }, 0);
       }
     });
 

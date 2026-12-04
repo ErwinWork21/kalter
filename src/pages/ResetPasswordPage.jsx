@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Stethoscope, Home, Loader2 } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Home, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { authService } from '../services/authService';
 import { supabase } from '../api/supabase';
@@ -36,6 +36,7 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const redirectTimeoutRef = useRef(null);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -46,6 +47,12 @@ export default function ResetPasswordPage() {
     };
 
     checkSession();
+
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+    };
   }, [navigate]);
 
   const handleSubmit = async (e) => {
@@ -64,19 +71,28 @@ export default function ResetPasswordPage() {
     }
 
     setLoading(true);
-    const { error } = await authService.updatePassword(password);
-    if (error) {
-      setError(error.message);
+    try {
+      const { error: updateError } = await authService.updatePassword(password);
+      if (updateError) {
+        setError(updateError.message);
+        return;
+      }
+
+      try {
+        await authService.signOut();
+      } catch (signOutError) {
+        console.error('Error signing out after password reset:', signOutError);
+      }
+
+      setMessage('Password berhasil diubah! Silakan login menggunakan password baru Anda.');
+      redirectTimeoutRef.current = setTimeout(() => {
+        navigate('/login', { replace: true });
+      }, 1500);
+    } catch (err) {
+      setError(err?.message || 'Terjadi kesalahan saat menyimpan password baru.');
+    } finally {
       setLoading(false);
-      return;
     }
-
-    setMessage('Password berhasil diubah! Silakan login menggunakan password baru Anda.');
-    setLoading(false);
-
-    setTimeout(() => {
-      navigate('/login');
-    }, 2000);
   };
 
   const content = (
@@ -94,7 +110,7 @@ export default function ResetPasswordPage() {
         <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required className="w-full p-3 bg-white border rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C89F74]" />
       </div>
 
-      <button type="submit" disabled={loading || message} className="w-full bg-[#C89F74] hover:bg-[#b98e65] disabled:bg-[#b98e65] disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
+      <button type="submit" disabled={loading || Boolean(message)} className="w-full bg-[#C89F74] hover:bg-[#b98e65] disabled:bg-[#b98e65] disabled:cursor-not-allowed text-white font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center">
         {loading ? (
           <>
             <Loader2 className="w-5 h-5 mr-2 animate-spin" />
@@ -106,10 +122,6 @@ export default function ResetPasswordPage() {
       </button>
     </form>
   );
-
-  if (!message && !error && !loading) {
-    return <AuthFormContainer title="Atur Ulang Password" goHome={() => navigate('/')}>{content}</AuthFormContainer>;
-  }
 
   return <AuthFormContainer title="Atur Ulang Password" goHome={() => navigate('/')}>{content}</AuthFormContainer>;
 }
