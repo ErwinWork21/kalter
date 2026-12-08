@@ -6,6 +6,7 @@ import Toast from '../components/Toast';
 import { validateIncomesComplete } from '../utils/validation';
 import { HOSPITAL_LIST, MONTH_NAMES, YEAR_NAMES, SPECIALTY_LIST } from '../constants/lists';
 import { parseAmount } from '../utils/formatters';
+import { canAddFreeTierInput, countTotalInputs, getUniqueHospitals } from '../utils/tierEnforcement';
 
 // using shared lists from constants
 
@@ -80,6 +81,15 @@ export default function InputDataPage() {
         if (field === 'amount') {
             currentIncome.amount = parseAmount(value);
         } else {
+            // Free tier enforcement: cek limit RS saat ganti hospital
+            if (field === 'hospital' && value) {
+                const check = canAddFreeTierInput(monthlyIncomes, { hospital: value, source: '', amount: 0 });
+                if (!check.allowed && check.type === 'hospital_limit') {
+                    setErrorMessage(check.reason);
+                    setShowError(true);
+                    return; // Block the change
+                }
+            }
             currentIncome[field] = value;
         }
         setMonthlyIncomes(newMonthlyIncomes);
@@ -94,11 +104,21 @@ export default function InputDataPage() {
         }
     };
 
-    const addIncomeField = () => {
+    // Free tier enforcement: cek limit sebelum tambah field
+    const handleAddIncomeField = () => {
+        // Check if user can add more entries (Free tier limit)
+        const check = canAddFreeTierInput(monthlyIncomes, { hospital: '', source: '', amount: 0 });
+        if (!check.allowed) {
+            setErrorMessage(check.reason);
+            setShowError(true);
+            return;
+        }
         const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         newMonthlyIncomes[currentMonth].push({ hospital: '', source: '', amount: 0 });
         setMonthlyIncomes(newMonthlyIncomes);
     };
+
+    const addIncomeField = handleAddIncomeField;
 
     const removeIncomeField = (incomeIndex) => {
         const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));

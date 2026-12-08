@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useCalculations } from '../hooks/useCalculations';
 import DashboardSkeleton from '../components/DashboardSkeleton';
 import NavItem from '../components/NavItem';
+import TierBadge from '../components/TierBadge';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -129,13 +130,7 @@ export default function Dashboard() {
               <p className="text-gray-500">Selamat datang kembali di dashboard Anda.</p>
             </div>
             <div className="flex items-center justify-center p-2 rounded-full bg-white shadow-sm self-end sm:self-center w-10 h-10">
-              {
-                user?.user_metadata?.displayName || user?.email ? (
-                  <p className="text-sm font-bold">{user?.user_metadata?.displayName?.charAt(0).toUpperCase() || user?.email?.charAt(0).toUpperCase()}</p>
-                ) : (
-                  <UserIcon className="w-5 h-5 text-gray-600" />
-                )
-              }
+              <TierBadge entitlement={entitlement} />
             </div>
           </header>
 
