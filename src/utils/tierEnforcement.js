@@ -57,9 +57,21 @@ export const getUniqueHospitals = (monthlyIncomes) => {
  * Cek apakah user Free tier bisa menambah input baru
  * @param {Array<Array<Object>>} monthlyIncomes - Current monthly incomes
  * @param {Object} newEntry - Entry yang akan ditambah { hospital, source, amount }
+ * @param {string} tier - User tier: 'free' | 'starter' | 'pro'
  * @returns {Object} { allowed: boolean, reason: string, currentCount: number, maxCount: number }
  */
-export const canAddFreeTierInput = (monthlyIncomes, newEntry = {}) => {
+export const canAddFreeTierInput = (monthlyIncomes, newEntry = {}, tier = 'free') => {
+  // Hanya enforce untuk Free tier
+  if (tier !== 'free') {
+    return {
+      allowed: true,
+      reason: '',
+      currentCount: 0,
+      maxCount: Infinity,
+      hospitalsUsed: []
+    };
+  }
+  
   const currentInputs = countTotalInputs(monthlyIncomes);
   const currentHospitals = getUniqueHospitals(monthlyIncomes);
   

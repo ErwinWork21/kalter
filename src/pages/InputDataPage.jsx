@@ -11,7 +11,8 @@ import { canAddFreeTierInput, countTotalInputs, getUniqueHospitals } from '../ut
 // using shared lists from constants
 
 export default function InputDataPage() {
-    const { monthlyIncomes, setMonthlyIncomes, handleSaveCalculation, selectedYear, setSelectedYear, allYearsData } = useOutletContext();
+    const { monthlyIncomes, setMonthlyIncomes, handleSaveCalculation, selectedYear, setSelectedYear, allYearsData, entitlement } = useOutletContext();
+    const effectiveTier = entitlement?.effective_tier || 'free';
     const [searchParams] = useSearchParams();
     const [currentMonth, setCurrentMonth] = useState(new Date().getMonth());
     // Initialize currentYear from selectedYear in context, fallback to current year
@@ -83,7 +84,7 @@ export default function InputDataPage() {
         } else {
             // Free tier enforcement: cek limit RS saat ganti hospital
             if (field === 'hospital' && value) {
-                const check = canAddFreeTierInput(monthlyIncomes, { hospital: value, source: '', amount: 0 });
+                const check = canAddFreeTierInput(monthlyIncomes, { hospital: value, source: '', amount: 0 }, effectiveTier);
                 if (!check.allowed && check.type === 'hospital_limit') {
                     setErrorMessage(check.reason);
                     setShowError(true);
@@ -107,7 +108,7 @@ export default function InputDataPage() {
     // Free tier enforcement: cek limit sebelum tambah field
     const handleAddIncomeField = () => {
         // Check if user can add more entries (Free tier limit)
-        const check = canAddFreeTierInput(monthlyIncomes, { hospital: '', source: '', amount: 0 });
+        const check = canAddFreeTierInput(monthlyIncomes, { hospital: '', source: '', amount: 0 }, effectiveTier);
         if (!check.allowed) {
             setErrorMessage(check.reason);
             setShowError(true);

@@ -129,7 +129,7 @@ export default function Dashboard() {
               </h2>
               <p className="text-gray-500">Selamat datang kembali di dashboard Anda.</p>
             </div>
-            <div className="flex items-center justify-center p-2 rounded-full bg-white shadow-sm self-end sm:self-center w-10 h-10">
+            <div className="self-end sm:self-center">
               <TierBadge entitlement={entitlement} />
             </div>
           </header>
