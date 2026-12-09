@@ -79,6 +79,21 @@ export default function InputDataPage() {
     const handleIncomeChange = (incomeIndex, field, value) => {
         const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         const currentIncome = newMonthlyIncomes[currentMonth][incomeIndex];
+        
+        // Free tier enforcement: cek limit EDIT (mengubah amount/hospital) jika sudah 3 input
+        const totalInputs = countTotalInputs(monthlyIncomes);
+        const isFreeTier = effectiveTier === 'free';
+        if (isFreeTier && totalInputs >= 3) {
+            // Jika Free tier sudah punya 3 input, BLOKIR edit (ubah amount/hospital)
+            // Tapi izinkan remove (dihandle di removeIncomeField)
+            const check = canAddFreeTierInput(monthlyIncomes, { hospital: value || currentIncome.hospital, source: '', amount: parseAmount(value) || currentIncome.amount }, effectiveTier);
+            if (!check.allowed) {
+                setErrorMessage('Edit tidak diizinkan karena limit input');
+                setShowError(true);
+                return; // Block the edit
+            }
+        }
+        
         if (field === 'amount') {
             const newAmount = parseAmount(value);
             // Free tier enforcement: cek limit saat amount diisi dari 0 atau kosong ke > 0
