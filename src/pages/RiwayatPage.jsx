@@ -6,10 +6,48 @@ import IncomeEditor from '../components/IncomeEditor';
 import Toast from '../components/Toast';
 import { validateIncomesComplete } from '../utils/validation';
 import { formatCurrency, parseAmount } from '../utils/formatters';
-import { FileText, PlusCircle } from 'lucide-react';
+import { FileText, PlusCircle, Trash2 } from 'lucide-react';
+
+/**
+ * Minimal ToastButtonDelete Component - Tampilkan tombol hapus dengan confirm
+ */
+function ToastButtonDelete({ entryId, onDelete }) {
+    const [confirming, setConfirming] = useState(false);
+    const [deleted, setDeleted] = useState(false);
+
+    const handleClick = () => {
+        if (confirming) {
+            onDelete(entryId);
+            setDeleted(true);
+        } else {
+            setConfirming(true);
+        }
+    };
+
+    if (deleted) return null; // Hide button setelah berhasil delete
+
+    return (
+        <button
+            type="button"
+            onClick={handleClick}
+            disabled={confirming}
+            className="px-3 py-1 rounded-md border text-red-500 hover:bg-red-50 hover:border-red-300 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-colors"
+            title={confirming ? 'Klik lagi untuk konfirmasi hapus' : 'Hapus'}
+        >
+            {confirming ? (
+                <span className="flex items-center gap-1">Ya, Hapus</span>
+            ) : (
+                <span className="flex items-center gap-1">
+                    <Trash2 className="w-3 h-3" />
+                    Hapus
+                </span>
+            )}
+        </button>
+    );
+}
 
 export default function RiwayatPage() {
-    const { savedData, monthlyIncomes, setMonthlyIncomes, handleSaveCalculation, selectedYear, setSelectedYear, allYearsData } = useOutletContext();
+    const { savedData, monthlyIncomes, setMonthlyIncomes, handleSaveCalculation, selectedYear, setSelectedYear, allYearsData, entitlement } = useOutletContext();
     const navigate = useNavigate();
     const [editingMonthIndex, setEditingMonthIndex] = useState(null);
     const [showToast, setShowToast] = useState(false);
@@ -125,6 +163,56 @@ export default function RiwayatPage() {
             newMonthlyIncomes[editingMonthIndex].splice(incomeIndex, 1);
             setMonthlyIncomes(newMonthlyIncomes);
         }
+    };
+
+    // Handle remove (delete) entry - all tiers can remove anytime
+    const handleDeleteEntry = async (entryId) => {
+        if (!window.confirm('Yakin ingin menghapus data ini?')) return;
+        try {
+            await supabase.from('calculation_history').delete().eq('id', entryId);
+            setHistory(history.filter(h => h.id !== entryId));
+            toast.success('Data dihapus');
+        } catch (err) {
+            toast.error('Gagal menghapus: ' + err.message);
+        }
+    };
+
+    // Handle edit entry - respect Free tier limit
+    const handleEditEntry = (entry) => {
+        const effectiveTier = entitlement?.effective_tier || 'free';
+        
+        if (effectiveTier === 'free') {
+            // Count current inputs across all months
+            const totalInputs = monthlyIncomes.flat().filter(i => i.amount && i.amount > 0).length;
+            if (totalInputs >= 3) {
+                toast.error('Free tier: Maksimal 3 input penghasilan. Hapus data lama sebelum edit.');
+                return;
+            }
+        }
+        
+        // Prefill the form with this entry's data
+        const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
+        const monthIdx = entry.month - 1; // month is 1-12
+        if (!newMonthlyIncomes[monthIdx]) newMonthlyIncomes[monthIdx] = [];
+        
+        // Check if this hospital already exists in this month
+        const existingIdx = newMonthlyIncomes[monthIdx].findIndex(i => i.hospital === entry.hospital);
+        if (existingIdx >= 0) {
+            newMonthlyIncomes[monthIdx][existingIdx] = { 
+                hospital: entry.hospital, 
+                amount: entry.amount 
+            };
+        } else {
+            newMonthlyIncomes[monthIdx].push({ 
+                hospital: entry.hospital, 
+                amount: entry.amount 
+            });
+        }
+        
+        setMonthlyIncomes(newMonthlyIncomes);
+        setSelectedYear(entry.year);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        toast.info('Data disalin ke form input untuk diedit');
     };
 
     const handleSave = async () => {
@@ -247,16 +335,26 @@ export default function RiwayatPage() {
                                     <td className="px-6 py-4">{entry.source || "-"}</td>
                                     <td className="px-6 py-4 font-semibold">{formatCurrency(entry.amount)}</td>
                                     <td className="px-6 py-4">
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                const monthIndex = MONTH_NAMES.indexOf(monthData.month);
-                                                if (monthIndex >= 0) setEditingMonthIndex(monthIndex);
-                                            }}
-                                            className="px-3 py-1 rounded-md border text-[#3e4a4f] hover:bg-gray-100"
-                                        >
-                                            Edit
-                                        </button>
+                                        <div className="flex items-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleEditEntry({
+                                                    month: MONTH_NAMES.indexOf(monthData.month) + 1,
+                                                    hospital: entry.hospital,
+                                                    source: entry.source,
+                                                    amount: entry.amount,
+                                                    year: YEAR_NAMES[currentYearIndex]
+                                                })}
+                                                className="px-3 py-1 rounded-md border text-[#3e4a4f] hover:bg-gray-100 text-xs"
+                                                title="Edit"
+                                            >
+                                                Edit
+                                            </button>
+                                            <ToastButtonDelete
+                                                entryId={entry.id}
+                                                handleDeleteEntry={handleDeleteEntry}
+                                            />
+                                        </div>
                                     </td>
                                 </tr>
                             ))
