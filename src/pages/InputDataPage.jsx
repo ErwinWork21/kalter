@@ -80,7 +80,17 @@ export default function InputDataPage() {
         const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         const currentIncome = newMonthlyIncomes[currentMonth][incomeIndex];
         if (field === 'amount') {
-            currentIncome.amount = parseAmount(value);
+            const newAmount = parseAmount(value);
+            // Free tier enforcement: cek limit saat amount diisi dari 0 atau kosong ke > 0
+            if (newAmount > 0 && (!currentIncome.amount || currentIncome.amount === 0)) {
+                const check = canAddFreeTierInput(monthlyIncomes, { hospital: currentIncome.hospital, source: currentIncome.source, amount: newAmount }, effectiveTier);
+                if (!check.allowed && check.type === 'input_limit') {
+                    setErrorMessage(check.reason);
+                    setShowError(true);
+                    return; // Block the change
+                }
+            }
+            currentIncome.amount = newAmount;
         } else {
             // Free tier enforcement: cek limit RS saat ganti hospital
             if (field === 'hospital' && value) {
@@ -107,7 +117,7 @@ export default function InputDataPage() {
 
     // Free tier enforcement: cek limit sebelum tambah field
     const handleAddIncomeField = () => {
-        // Check if user can add more entries (Free tier limit)
+        // Cek total input di SELURUH bulan (bukan cuma bulan aktif) untuk Free tier
         const check = canAddFreeTierInput(monthlyIncomes, { hospital: '', source: '', amount: 0 }, effectiveTier);
         if (!check.allowed) {
             setErrorMessage(check.reason);
