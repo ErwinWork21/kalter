@@ -56,10 +56,11 @@ export function useCalculations(userId, selectedYear) {
 
   // Mutation for saving calculations
   const saveMutation = useMutation({
-    mutationFn: async ({ year, ptkpStatus = DEFAULT_PTKP_STATUS }) => {
+    mutationFn: async ({ year, ptkpStatus = DEFAULT_PTKP_STATUS, incomesOverride = null }) => {
       const targetYear = year || currentYear;
+      const targetIncomes = incomesOverride || monthlyIncomes;
       const newSavedData = calculationService.calculateAndPrepareData(
-        monthlyIncomes,
+        targetIncomes,
         ptkpStatus
       );
       
@@ -71,7 +72,7 @@ export function useCalculations(userId, selectedYear) {
         ...allYearsData,
         [targetYear]: {
           savedData: newSavedData,
-          monthlyIncomes: monthlyIncomes
+          monthlyIncomes: targetIncomes
         }
       };
       
@@ -98,8 +99,8 @@ export function useCalculations(userId, selectedYear) {
     );
   }, [monthlyIncomes]);
 
-  const handleSaveCalculation = async (year = null, ptkpStatus = DEFAULT_PTKP_STATUS) => {
-    await saveMutation.mutateAsync({ year, ptkpStatus });
+  const handleSaveCalculation = async (year = null, ptkpStatus = DEFAULT_PTKP_STATUS, incomesOverride = null) => {
+    await saveMutation.mutateAsync({ year, ptkpStatus, incomesOverride });
   };
 
   return {
