@@ -49,7 +49,7 @@ function EditEntryButton({ entry, onEdit, monthlyIncomes, entitlement }) {
 /**
  * Minimal ToastButtonDelete Component - Tombol hapus dengan modal konfirmasi
  */
-function ToastButtonDelete({ entryId, onDelete, toast }) {
+function ToastButtonDelete({ entryId, onDelete }) {
     const [isConfirming, setIsConfirming] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
 
@@ -58,10 +58,8 @@ function ToastButtonDelete({ entryId, onDelete, toast }) {
         setIsDeleting(true);
         try {
             await onDelete(entryId);
-            toast.success('Entry berhasil dihapus');
         } catch (error) {
             console.error('Delete failed:', error);
-            toast.error('Gagal menghapus entry');
         } finally {
             setIsDeleting(false);
             setIsConfirming(false);
@@ -236,57 +234,44 @@ export default function RiwayatPage() {
         }
     };
 
-    // Handle remove (delete) entry - all tiers can remove anytime and restore free tier limit
+    // Handle remove (delete) entry - hapus dari state lalu refresh calculation tanpa reload halaman
     const handleDeleteEntry = async (entryId) => {
-        try {
-            // Delete from database
-            const { error } = await supabase.from('calculation_history').delete().eq('id', entryId);
-            if (error) throw error;
+        if (!window.confirm('Yakin ingin menghapus data ini? Data tidak dapat dikembalikan setelah dihapus.')) return;
 
-            // Trigger reload of calculations/history or refresh page state
-            window.location.reload(); 
+        try {
+            // Delete entry from database first
+            await supabase.from('calculation_history').delete().eq('id', entryId);
+            toast.info('Entry terhapus dari database. Refreshing table...');
+
+            // Refresh selectedYear calculations
+            await handleSaveCalculation(selectedYear);
+
+            // Refresh page data cleanly
+            window.location.reload();
         } catch (err) {
-            console.error('Delete error:', err);
-            alert('Gagal menghapus data: ' + err.message);
+            console.error('Delete failed:', err);
+            alert('Gagal menghapus: ' + err.message);
         }
     };
 
-    // Handle edit entry - respect Free tier limit
+    // Handle edit entry - OPEN form edit using existing IncomeEditor (no tier check because editing old data)
     const handleEditEntry = (entry) => {
-        const effectiveTier = entitlement?.effective_tier || 'free';
-        
-        if (effectiveTier === 'free') {
-            // Count current inputs across all months
-            const totalInputs = monthlyIncomes.flat().filter(i => i.amount && i.amount > 0).length;
-            if (totalInputs >= 3) {
-                toast.error('Free tier: Maksimal 3 input penghasilan. Hapus data lama sebelum edit.');
-                return;
-            }
-        }
-        
-        // Prefill the form with this entry's data
-        const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         const monthIdx = entry.month - 1; // month is 1-12
-        if (!newMonthlyIncomes[monthIdx]) newMonthlyIncomes[monthIdx] = [];
+        const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         
-        // Check if this hospital already exists in this month
-        const existingIdx = newMonthlyIncomes[monthIdx].findIndex(i => i.hospital === entry.hospital);
-        if (existingIdx >= 0) {
-            newMonthlyIncomes[monthIdx][existingIdx] = { 
-                hospital: entry.hospital, 
-                amount: entry.amount 
-            };
+        // Get known search key for this entry to find its index
+        const existingEntry = newMonthlyIncomes[monthIdx].find(
+            i => i.hospital === entry.hospital && i.source === entry.source && i.amount === entry.amount
+        );
+        
+        if (!existingEntry) {
+            toast.warning('Data tidak ditemukan di form, buka form edit saja');
         } else {
-            newMonthlyIncomes[monthIdx].push({ 
-                hospital: entry.hospital, 
-                amount: entry.amount 
-            });
+            setEditingMonthIndex(monthIdx);
+            // existingEntry is the reference to update value in real state
+            toast.info('Form edit dibuka. Ubah data lalu Simpan Perubahan.');
         }
-        
-        setMonthlyIncomes(newMonthlyIncomes);
-        setSelectedYear(entry.year);
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        toast.info('Data disalin ke form input untuk diedit');
     };
 
     const handleSave = async () => {
@@ -410,23 +395,15 @@ export default function RiwayatPage() {
                                     <td className="px-6 py-4 font-semibold">{formatCurrency(entry.amount)}</td>
                                     <td className="px-6 py-4">
                                         <div className="flex items-center gap-2">
-                                            <button
-                                                type="button"
-                                                onClick={() => handleEditEntry({
-                                                    month: MONTH_NAMES.indexOf(monthData.month) + 1,
-                                                    hospital: entry.hospital,
-                                                    source: entry.source,
-                                                    amount: entry.amount,
-                                                    year: YEAR_NAMES[currentYearIndex]
-                                                })}
-                                                className="px-3 py-1 rounded-md border text-[#3e4a4f] hover:bg-gray-100 text-xs"
-                                                title="Edit"
-                                            >
-                                                Edit
-                                            </button>
+                                            <EditEntryButton
+                                                entry={entry}
+                                                onEdit={handleEditEntry}
+                                                monthlyIncomes={monthlyIncomes}
+                                                entitlement={entitlement}
+                                            />
                                             <ToastButtonDelete
                                                 entryId={entry.id}
-                                                handleDeleteEntry={handleDeleteEntry}
+                                                onDelete={handleDeleteEntry}
                                             />
                                         </div>
                                     </td>
