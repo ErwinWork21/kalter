@@ -9,39 +9,110 @@ import { formatCurrency, parseAmount } from '../utils/formatters';
 import { FileText, PlusCircle, Trash2 } from 'lucide-react';
 
 /**
- * Minimal ToastButtonDelete Component - Tampilkan tombol hapus dengan confirm
+ * Edit Entry Button Component - Tombol edit dengan feedback dan validasi tier
  */
-function ToastButtonDelete({ entryId, onDelete }) {
-    const [confirming, setConfirming] = useState(false);
-    const [deleted, setDeleted] = useState(false);
-
+function EditEntryButton({ entry, onEdit, monthlyIncomes, entitlement }) {
     const handleClick = () => {
-        if (confirming) {
-            onDelete(entryId);
-            setDeleted(true);
-        } else {
-            setConfirming(true);
-        }
+        console.log('Edit entry clicked:', entry);
+        onEdit(entry);
     };
 
-    if (deleted) return null; // Hide button setelah berhasil delete
+    // Free tier check: beri feedback jika limit penghasilan (3 input total) terpenuhi
+    if (entitlement?.effective_tier === 'free' || entitlement?.tier === 'free') {
+        const totalInputs = monthlyIncomes.flat().filter(i => i.amount && i.amount > 0).length;
+        if (totalInputs >= 3) {
+            return (
+                <button
+                    type="button"
+                    disabled
+                    className="px-2 py-1 rounded-md border text-gray-400 cursor-not-allowed text-xs"
+                    title="Edit tidak tersedia: Maksimal 3 input penghasilan"
+                >
+                    <span>Edit</span>
+                </button>
+            );
+        }
+    }
 
     return (
         <button
             type="button"
             onClick={handleClick}
-            disabled={confirming}
-            className="px-3 py-1 rounded-md border text-red-500 hover:bg-red-50 hover:border-red-300 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-colors"
-            title={confirming ? 'Klik lagi untuk konfirmasi hapus' : 'Hapus'}
+            className="edit-entry-btn px-3 py-1 rounded-md border text-[#3e4a4f] hover:bg-gray-100 text-xs"
+            title="Edit data entry"
         >
-            {confirming ? (
-                <span className="flex items-center gap-1">Ya, Hapus</span>
-            ) : (
-                <span className="flex items-center gap-1">
-                    <Trash2 className="w-3 h-3" />
-                    Hapus
-                </span>
-            )}
+            <span>Edit</span>
+        </button>
+    );
+}
+
+/**
+ * Minimal ToastButtonDelete Component - Tombol hapus dengan modal konfirmasi
+ */
+function ToastButtonDelete({ entryId, onDelete, toast }) {
+    const [isConfirming, setIsConfirming] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const handleOkClick = async () => {
+        console.log('Confirm delete entry ID:', entryId);
+        setIsDeleting(true);
+        try {
+            await onDelete(entryId);
+            toast.success('Entry berhasil dihapus');
+        } catch (error) {
+            console.error('Delete failed:', error);
+            toast.error('Gagal menghapus entry');
+        } finally {
+            setIsDeleting(false);
+            setIsConfirming(false);
+        }
+    };
+
+    const handleCancelClick = () => {
+        setIsConfirming(false);
+    };
+
+    // Modal konfirmasi hapus jika user memang klik "Ya, Hapus"
+    if (isConfirming) {
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white rounded-lg shadow-xl p-6 max-w-sm w-full mx-4">
+                    <h3 className="text-lg font-bold mb-2">Konfirmasi Hapus</h3>
+                    <p className="text-gray-600 mb-6">Apakah Anda yakin ingin menghapus entry ini? Data yang dihapus tidak dapat dikembalikan.</p>
+                    <div className="flex justify-end gap-2">
+                        <button
+                            type="button"
+                            onClick={handleCancelClick}
+                            className="px-4 py-2 rounded-md border text-gray-700 hover:bg-gray-100"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleOkClick}
+                            disabled={isDeleting}
+                            className="px-4 py-2 rounded-md bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isDeleting ? 'Menghapus...' : 'Ya, Hapus'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <button
+            type="button"
+            onClick={() => setIsConfirming(true)}
+            disabled={isDeleting}
+            className="delete-btn px-3 py-1 rounded-md border text-red-500 hover:bg-red-50 hover:border-red-300 disabled:opacity-50 disabled:cursor-not-allowed text-xs transition-colors"
+            title="Hapus entry ini"
+        >
+            <span className="flex items-center gap-1">
+                <Trash2 className="w-3 h-3" />
+                <span>Hapus</span>
+            </span>
         </button>
     );
 }
@@ -165,15 +236,18 @@ export default function RiwayatPage() {
         }
     };
 
-    // Handle remove (delete) entry - all tiers can remove anytime
+    // Handle remove (delete) entry - all tiers can remove anytime and restore free tier limit
     const handleDeleteEntry = async (entryId) => {
-        if (!window.confirm('Yakin ingin menghapus data ini?')) return;
         try {
-            await supabase.from('calculation_history').delete().eq('id', entryId);
-            setHistory(history.filter(h => h.id !== entryId));
-            toast.success('Data dihapus');
+            // Delete from database
+            const { error } = await supabase.from('calculation_history').delete().eq('id', entryId);
+            if (error) throw error;
+
+            // Trigger reload of calculations/history or refresh page state
+            window.location.reload(); 
         } catch (err) {
-            toast.error('Gagal menghapus: ' + err.message);
+            console.error('Delete error:', err);
+            alert('Gagal menghapus data: ' + err.message);
         }
     };
 
