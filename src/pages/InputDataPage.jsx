@@ -6,7 +6,7 @@ import Toast from '../components/Toast';
 import { validateIncomesComplete } from '../utils/validation';
 import { HOSPITAL_LIST, MONTH_NAMES, YEAR_NAMES, SPECIALTY_LIST } from '../constants/lists';
 import { parseAmount } from '../utils/formatters';
-import { canAddFreeTierInput, countTotalInputs, getUniqueHospitals } from '../utils/tierEnforcement';
+import { canAddFreeTierInput } from '../utils/tierEnforcement';
 
 // using shared lists from constants
 
@@ -79,20 +79,6 @@ export default function InputDataPage() {
     const handleIncomeChange = (incomeIndex, field, value) => {
         const newMonthlyIncomes = JSON.parse(JSON.stringify(monthlyIncomes));
         const currentIncome = newMonthlyIncomes[currentMonth][incomeIndex];
-        
-        // Free tier enforcement: cek limit EDIT (mengubah amount/hospital) jika sudah 3 input
-        const totalInputs = countTotalInputs(monthlyIncomes);
-        const isFreeTier = effectiveTier === 'free';
-        if (isFreeTier && totalInputs >= 3) {
-            // Jika Free tier sudah punya 3 input, BLOKIR edit (ubah amount/hospital)
-            // Tapi izinkan remove (dihandle di removeIncomeField)
-            const check = canAddFreeTierInput(monthlyIncomes, { hospital: value || currentIncome.hospital, source: '', amount: parseAmount(value) || currentIncome.amount }, effectiveTier);
-            if (!check.allowed) {
-                setErrorMessage('Edit tidak diizinkan karena limit input');
-                setShowError(true);
-                return; // Block the edit
-            }
-        }
         
         if (field === 'amount') {
             const newAmount = parseAmount(value);
