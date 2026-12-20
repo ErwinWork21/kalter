@@ -91,7 +91,7 @@ export default function DashboardHome() {
                                 <option key={index} value={index}>{name}</option>
                             ))}
                         </select>
-                        <ExportPdfButton />
+                        <ExportPdfButton dashboardSummary={dashboardSummary} selectedYear={YEAR_NAMES[currentYearIndex]} />
                         <PriorityConsultationButton />
                     </div>
                 </div>
