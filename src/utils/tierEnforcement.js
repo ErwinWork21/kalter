@@ -160,7 +160,16 @@ export const getTierBadgeInfo = (effectiveTier, isGrandfathered = false) => {
  */
 export const formatTierInfo = (entitlement) => {
   if (!entitlement) {
-    return getTierBadgeInfo('free');
+    const badge = getTierBadgeInfo('free');
+    return {
+      ...badge,
+      effectiveTier: 'free',
+      planTier: 'free',
+      status: 'none',
+      expiresAt: null,
+      isGrandfathered: false,
+      statusText: ''
+    };
   }
   
   const { effective_tier, is_grandfathered, plan_tier, status, expires_at } = entitlement;

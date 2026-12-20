@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "skills": {
+    "understand-anything-understand-diff": {
+      "version": "1.0.2",
+      "installedAt": "2026-12-11T14:07:12.252Z",
+      "platform": "claude-code"
+    }
+  }
+}

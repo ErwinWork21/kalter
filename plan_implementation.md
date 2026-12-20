@@ -77,9 +77,10 @@ Fokus utama saat ini adalah **Database Schema & User Flow (Flow A & Flow B)** de
 - **Task 3.4:** Sesuaikan `Dashboard` untuk mendukung **Flow B** (Register → Verify → Login → Dashboard Free → Tombol Upgrade → Payment → Dashboard Paid).
 - **Task 3.5:** Pastikan UI Input Data menghandle pembatasan Free (maks 3 input penghasilan, pilihan RS dibatasi max 2 dari master list, fitur CRUD edit/remove aktif).
 
-### **Phase 4: Testing & Validation**
-- **Task 4.1:** Verifikasi skenario abuse case (mencegah Free input > 3 atau memilih > 2 RS unik).
-- **Task 4.2:** Verifikasi Flow A & Flow B berjalan mulus di browser/staging.
+### **Phase 4: Testing & Validation (Manual Tier Override - No Payment Required)**
+- **Task 4.1:** Verifikasi skenario abuse case Free tier (maks 3 input, max 2 RS unik).
+- **Task 4.2:** Pengujian fitur **Starter** & **Pro** dilakukan secara manual via database override (update kolom `tier` dan `subscription_expires_at` pada tabel `profiles`), memungkinkan pengujian kalkulator tanpa gateway pembayaran.
+- **Task 4.3:** Integrasi payment gateway & webhook ditunda hingga seluruh fitur fungsional diverifikasi benar.
 
 ---
 

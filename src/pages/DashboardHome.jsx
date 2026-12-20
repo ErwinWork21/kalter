@@ -3,6 +3,8 @@ import { useOutletContext } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { BarChart2 } from 'lucide-react';
 import SummaryPair from '../components/SummaryPair';
+import ExportPdfButton from '../components/ExportPdfButton';
+import PriorityConsultationButton from '../components/PriorityConsultationButton';
 import { YEAR_NAMES, MONTH_NAMES_SHORT } from '../constants/lists';
 import { formatCurrency } from '../utils/formatters';
 import { DEFAULT_PTKP_STATUS } from '../constants/taxRates';
@@ -74,10 +76,12 @@ export default function DashboardHome() {
 
     return (
             <div>
-                <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md mb-8">
-                <div className="flex flex-col sm:flex-row justify-start items-start sm:items-center gap-2 mb-4">
-                    <h3 className="font-bold text-base sm:text-lg">Estimasi Kurang Bayar Tahun</h3>
-                    <div className="flex items-center gap-2">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 sm:p-6 rounded-2xl shadow-md mb-8 gap-4">
+                    <div>
+                        <h3 className="font-bold text-base sm:text-lg mb-1">Estimasi Kurang Bayar Tahun</h3>
+                        <p className={`text-2xl sm:text-3xl font-bold ${dashboard.estimasiKurangBayar >= 0 ? 'text-red-600' : 'text-green-600'}`}>{formatCurrency(dashboard.estimasiKurangBayar)}</p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
                         <select
                             value={currentYearIndex}
                             onChange={(e) => setCurrentYearIndex(parseInt(e.target.value))}
@@ -87,10 +91,10 @@ export default function DashboardHome() {
                                 <option key={index} value={index}>{name}</option>
                             ))}
                         </select>
+                        <ExportPdfButton />
+                        <PriorityConsultationButton />
                     </div>
                 </div>
-                <p className={`text-2xl sm:text-3xl font-bold ${dashboard.estimasiKurangBayar >= 0 ? 'text-red-600' : 'text-green-600'}`}>{formatCurrency(dashboard.estimasiKurangBayar)}</p>
-            </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 bg-white p-4 sm:p-6 rounded-2xl shadow-md">
                     <h4 className="font-bold text-lg mb-4">Perbandingan Penghasilan Bulanan</h4>
