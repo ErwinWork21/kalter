@@ -96,7 +96,7 @@ export default function MembershipCard({ entitlement }) {
                                 `Berakhir: ${new Date(expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`
                             )}
                         </p>
-                        <p className="text-xs text-gray-500">Status: {status === 'active' ? 'Aktif' : status}</p>
+                        <p className="text-xs text-gray-500">Status: {status === 'active' ? 'Aktif' : status === 'expired' ? 'Kadaluarsa' : 'Tidak Aktif'}</p>
                     </div>
                 ) : (
                     <span className="text-sm text-gray-500">Tanpa batas waktu</span>

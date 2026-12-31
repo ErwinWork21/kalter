@@ -165,7 +165,7 @@ export const formatTierInfo = (entitlement) => {
       ...badge,
       effectiveTier: 'free',
       planTier: 'free',
-      status: 'none',
+      status: 'cancelled',
       expiresAt: null,
       isGrandfathered: false,
       statusText: ''

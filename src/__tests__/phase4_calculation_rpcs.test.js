@@ -62,14 +62,14 @@ describe('Phase 4: Calculation RPCs & Entitlement', () => {
       const entitlement = {
         effective_tier: 'free',
         plan_tier: 'free',
-        status: 'none',
+        status: 'cancelled',
         is_grandfathered: false,
         expires_at: null
       };
       const info = formatTierInfo(entitlement);
       expect(info.effectiveTier).toBe('free');
       expect(info.planTier).toBe('free');
-      expect(info.status).toBe('none');
+      expect(info.status).toBe('cancelled');
       expect(info.isGrandfathered).toBe(false);
     });
 
@@ -108,7 +108,7 @@ describe('Phase 4: Calculation RPCs & Entitlement', () => {
       const entitlement = {
         effective_tier: 'pro',
         plan_tier: 'pro',
-        status: 'none',
+        status: 'cancelled',
         is_grandfathered: true,
         expires_at: null
       };
