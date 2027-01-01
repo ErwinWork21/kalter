@@ -1,15 +1,15 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
-const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
+const SUPABASE_URL = process.env.REACT_APP_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.REACT_APP_SUPABASE_ANON_KEY;
 
 // Guard: validate env vars before creating client
-if (!supabaseUrl || !supabaseAnonKey) {
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   console.error('[Supabase] Missing required environment variables:', {
-    hasUrl: !!supabaseUrl,
-    hasKey: !!supabaseAnonKey,
-    urlPrefix: supabaseUrl?.slice(0, 30) || 'undefined',
-    keyPrefix: supabaseAnonKey?.slice(0, 10) || 'undefined',
+    hasUrl: !!SUPABASE_URL,
+    hasKey: !!SUPABASE_ANON_KEY,
+    urlPrefix: SUPABASE_URL?.slice(0, 30) || 'undefined',
+    keyPrefix: SUPABASE_ANON_KEY?.slice(0, 10) || 'undefined',
     nodeEnv: process.env.NODE_ENV,
     reactAppEnv: process.env.REACT_APP ? 'present' : 'missing'
   });
@@ -48,8 +48,8 @@ const createDummyClient = () => ({
   }
 });
 
-const supabase = (supabaseUrl && supabaseAnonKey)
-  ? createClient(supabaseUrl, supabaseAnonKey, {
+const supabase = (SUPABASE_URL && SUPABASE_ANON_KEY)
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
         persistSession: true,
         autoRefreshToken: true
@@ -57,5 +57,8 @@ const supabase = (supabaseUrl && supabaseAnonKey)
     })
   : createDummyClient();
 
+// Export URL and key for edge function calls
+export const supabaseUrl = SUPABASE_URL;
+export const supabaseKey = SUPABASE_ANON_KEY;
 export { supabase };
 export default supabase;

@@ -20,22 +20,28 @@ WHERE role IS NULL;
 -- ============================================
 -- Current: CHECK (subscription_status IN ('none','active','expired'))
 -- Target:  CHECK (subscription_status IN ('active','expired','cancelled'))
--- Strategy: Add new constraint (PostgreSQL allows multiple CHECKs), drop old one if possible
--- Note: 'none' is not in target; existing rows with 'none' will need migration to 'cancelled' or 'expired'
--- We add the correct constraint first, then handle data migration
+-- Strategy: DROP old constraint FIRST, then migrate data, then ADD new constraint
+-- Use session_replication_role to bypass ALL triggers
 
+SET session_replication_role = replica;
+
+-- Drop old constraint if it exists (must be before UPDATE)
 ALTER TABLE public.profiles
   DROP CONSTRAINT IF EXISTS profiles_subscription_status_check;
-
-ALTER TABLE public.profiles
-  ADD CONSTRAINT profiles_subscription_status_check
-  CHECK (subscription_status IN ('active','expired','cancelled'));
 
 -- Data migration: convert existing 'none' to 'cancelled' (safer default for unknown state)
 UPDATE public.profiles
 SET subscription_status = 'cancelled',
     updated_at = now()
 WHERE subscription_status = 'none';
+
+-- Add new constraint
+ALTER TABLE public.profiles
+  ADD CONSTRAINT profiles_subscription_status_check
+  CHECK (subscription_status IN ('active','expired','cancelled'));
+
+-- Re-enable triggers
+SET session_replication_role = origin;
 
 -- ============================================
 -- 2. ADD MISSING COLUMNS TO transactions

@@ -4,7 +4,7 @@
 // Digunakan untuk testing end-to-end tanpa akun Duitku asli.
 // Kredensial: shared secret MOCK_WEBHOOK_SECRET di Supabase Secrets.
 
-import { PaymentProvider, PaymentOrder, PaymentResponse, PaymentWebhookPayload } from './payment-provider';
+import { PaymentProvider, PaymentOrder, PaymentResponse, PaymentWebhookPayload } from './payment-provider.ts';
 
 // ========================================
 // KONFIGURASI MOCK

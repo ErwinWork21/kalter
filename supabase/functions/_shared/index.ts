@@ -5,9 +5,9 @@
 // PAYMENT_PROVIDER (mock atau duitku). Digunakan oleh payment-create
 // dan duitku-webhook Edge Functions.
 
-import { mockProvider } from './mock-provider';
-import { duitkuProvider } from './duitku-provider';
-import { PaymentProvider } from './payment-provider';
+import { mockProvider } from './mock-provider.ts';
+import { duitkuProvider } from './duitku-provider.ts';
+import { PaymentProvider } from './payment-provider.ts';
 
 // ========================================
 // KONFIGURASI
