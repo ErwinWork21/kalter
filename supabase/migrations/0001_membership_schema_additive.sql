@@ -303,6 +303,10 @@ DROP POLICY IF EXISTS "transactions_select_own" ON public.transactions;
 CREATE POLICY "transactions_select_own" ON public.transactions
   FOR SELECT USING (auth.uid() = user_id);
 
+DROP POLICY IF EXISTS "transactions_insert_own" ON public.transactions;
+CREATE POLICY "transactions_insert_own" ON public.transactions
+  FOR INSERT WITH CHECK (auth.uid() = user_id);
+
 ALTER TABLE public.payment_audit_log ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY IF EXISTS "payment_audit_log_select_own" ON public.payment_audit_log;
