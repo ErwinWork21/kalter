@@ -15,14 +15,33 @@ const MOCK_WEBHOOK_SECRET = Deno.env.get('MOCK_WEBHOOK_SECRET') || 'mock-secret-
 // IMPLEMENTASI
 // ========================================
 
+async function computeHmacSha256(message: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const keyData = encoder.encode(MOCK_WEBHOOK_SECRET);
+  const messageData = encoder.encode(message);
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    keyData,
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+
+  const signatureBytes = await crypto.subtle.sign('HMAC', key, messageData);
+  return Array.from(new Uint8Array(signatureBytes))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 export const mockProvider: PaymentProvider = {
   name: 'mock',
 
   async createPaymentRequest(order: PaymentOrder): Promise<PaymentResponse> {
-    // Mock: kembalikan URL dummy yang bisa dibuka di browser untuk simulasi
-    // Format: https://mock-payment.local/pay?order=...
-    const baseUrl = Deno.env.get('MOCK_PAYMENT_BASE_URL') || 'https://mock-payment.local';
-    const paymentUrl = `${baseUrl}/pay?merchantOrderId=${encodeURIComponent(order.merchantOrderId)}&plan=${encodeURIComponent(order.planCode)}&amount=${order.amount}`;
+    const rawBaseUrl = Deno.env.get('MOCK_PAYMENT_BASE_URL') || order.baseUrl || 'http://localhost:3000';
+    const baseUrl = rawBaseUrl.replace(/\/+$/, '');
+    const signature = await computeHmacSha256(`${order.merchantOrderId}:${order.amount}`);
+    const paymentUrl = `${baseUrl}/pay?merchantOrderId=${encodeURIComponent(order.merchantOrderId)}&plan=${encodeURIComponent(order.planCode)}&amount=${order.amount}&signature=${encodeURIComponent(signature)}`;
 
     return {
       paymentUrl,
@@ -32,37 +51,20 @@ export const mockProvider: PaymentProvider = {
   },
 
   async verifyWebhookSignature(payload: PaymentWebhookPayload): Promise<void> {
-    // Mock signature verification: HMAC-SHA256 sederhana dengan shared secret
-    // Payload yang dikirim ke webhook harus menyertakan field `signature`
-    // signature = HMAC-SHA256(JSON.stringify(payloadWithoutSignature), MOCK_WEBHOOK_SECRET)
-
     if (!payload.signature) {
       throw new Error('Mock signature missing');
     }
 
-    // Bangun payload tanpa field signature untuk verifikasi
+    const expectedOrderSig = await computeHmacSha256(`${payload.merchantOrderId}:${payload.amount}`);
+    if (payload.signature === expectedOrderSig) {
+      return;
+    }
+
+    // Legacy fallback: HMAC-SHA256 over JSON payload without signature
     const { signature, ...payloadWithoutSig } = payload;
-    const expectedPayload = JSON.stringify(payloadWithoutSig);
+    const expectedPayloadSig = await computeHmacSha256(JSON.stringify(payloadWithoutSig));
 
-    // Hitung HMAC-SHA256
-    const encoder = new TextEncoder();
-    const keyData = encoder.encode(MOCK_WEBHOOK_SECRET);
-    const messageData = encoder.encode(expectedPayload);
-
-    const key = await crypto.subtle.importKey(
-      'raw',
-      keyData,
-      { name: 'HMAC', hash: 'SHA-256' },
-      false,
-      ['sign', 'verify']
-    );
-
-    const signatureBytes = await crypto.subtle.sign('HMAC', key, messageData);
-    const expectedSignature = Array.from(new Uint8Array(signatureBytes))
-      .map(b => b.toString(16).padStart(2, '0'))
-      .join('');
-
-    if (payload.signature !== expectedSignature) {
+    if (payload.signature !== expectedPayloadSig) {
       throw new Error('Mock signature mismatch');
     }
   },

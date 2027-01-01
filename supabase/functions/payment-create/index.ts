@@ -73,19 +73,44 @@ serve(async (req) => {
       starter: 99000, // 99.000 IDR / 6 bulan
       pro: 199000,    // 199.000 IDR / 12 bulan
     };
+    const normalPrices: Record<string, number> = {
+      starter: 199000,
+      pro: 299000,
+    };
     const amount = planPrices[planCode];
+    const normalPrice = normalPrices[planCode];
+    const durationMonths = planCode === 'starter' ? 6 : 12;
 
     // 4. Generate merchantOrderId unik
     const merchantOrderId = `KLT-${planCode.toUpperCase()}-${user.id.slice(0, 8)}-${Date.now()}`;
 
-    // 5. Simpan transaksi ke database (status pending)
+    // 5. Panggil payment provider sebelum INSERT agar provider, provider_order_id, dan payment_url lengkap
+    const provider = getProvider();
+    const requestOrigin = req.headers.get('origin') || '';
+
+    const paymentOrder = {
+      userId: user.id,
+      merchantOrderId,
+      planCode,
+      amount,
+      description: `Upgrade ke ${planCode === 'starter' ? 'Starter (6 bln)' : 'Pro (12 bln)'}`,
+      baseUrl: requestOrigin || undefined,
+    };
+
+    const paymentResponse = await provider.createPaymentRequest(paymentOrder);
+
+    // 6. Simpan transaksi ke database (status pending)
     const { error: insertError } = await supabase.from('transactions').insert({
       user_id: user.id,
       merchant_order_id: merchantOrderId,
+      provider_order_id: paymentResponse.providerOrderId,
+      provider: provider.name,
       plan_code: planCode,
       amount,
-      normal_price: amount,
+      normal_price: normalPrice,
       promo_price: amount,
+      duration_months: durationMonths,
+      payment_url: paymentResponse.paymentUrl,
       status: 'pending',
       metadata: {
         return_url: returnUrl,
@@ -95,32 +120,13 @@ serve(async (req) => {
 
     if (insertError) {
       console.error('[payment-create] Insert transaction failed:', insertError);
-      return new Response(JSON.stringify({ error: 'Failed to create transaction record' }), {
+      return new Response(JSON.stringify({ error: 'Failed to create transaction record', details: insertError.message }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
-    // 6. Panggil payment provider
-    const provider = getProvider();
-
-    const paymentOrder = {
-      userId: user.id,
-      merchantOrderId,
-      planCode,
-      amount,
-      description: `Upgrade ke ${planCode === 'starter' ? 'Starter (6 bln)' : 'Pro (12 bln)'}`,
-    };
-
-    const paymentResponse = await provider.createPaymentRequest(paymentOrder);
-
-    // 7. Update transaksi dengan providerOrderId
-    await supabase
-      .from('transactions')
-      .update({ provider_order_id: paymentResponse.providerOrderId })
-      .eq('merchant_order_id', merchantOrderId);
-
-    // 8. Return payment URL ke frontend
+    // 7. Return payment URL ke frontend
     return new Response(
       JSON.stringify({
         paymentUrl: paymentResponse.paymentUrl,

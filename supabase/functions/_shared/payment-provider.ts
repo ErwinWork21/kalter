@@ -37,6 +37,7 @@ export interface PaymentOrder {
   amount: number;
   // metadata tambahan opsional bisa ditambahkan
   description?: string;
+  baseUrl?: string;
 }
 
 export interface PaymentResponse {
